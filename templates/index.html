@@ -2,16 +2,22 @@
   <html lang="ru">
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Crypto Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" media="not all" data-new-design>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}" media="not all" data-new-design>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shift-transfers.css') }}">
+    <script src="{{ url_for('static', filename='js/workspace-controls.js') }}" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body class="bg-gray-100 text-gray-900">
+  <body class="bg-gray-100 text-gray-900" data-design-user="{{ user.id }}">
 
-  <header class="bg-white shadow p-4 mb-4 flex justify-between items-center">
+  <header class="suf-app-header bg-white shadow p-4 mb-4 flex justify-between items-center">
     <div>
       <span class="font-semibold">Привет, {{ user.login }}</span>
       <span class="text-gray-500 text-sm"> ({{ user.role }})</span>
+      <button type="button" class="design-switch" id="design-switch">Перейти на новый дизайн</button>
     </div>
     <div class="flex items-center gap-3">
 
@@ -156,7 +162,16 @@
 
  <!-- Панель смен -->
 <div class="shift-summary-panel bg-white p-4 rounded shadow mb-6 w-full">
-  <h2 class="text-lg font-semibold mb-3">Активная смена</h2>
+  <div class="shift-summary-heading suf-shift-heading">
+    <h2 class="text-lg font-semibold">Активная смена</h2>
+    {% if user.role in ("admin", "operator") %}
+      <button type="button" id="open-transfer-history" class="transfer-history-trigger"
+              aria-haspopup="dialog"
+              data-url="{{ url_for('shift_transfers', service_id=selected_service_id, embedded=1) }}">
+        История переводов
+      </button>
+    {% endif %}
+  </div>
 
   {% if current_shift %}
     <div class="flex justify-between items-start text-sm">
@@ -212,7 +227,7 @@
 </div>
 
 <!-- Фильтры -->
-<div class="bg-white p-3 rounded shadow flex justify-between items-center mb-4">
+<div class="suf-journal-filters bg-white p-3 rounded shadow flex justify-between items-center mb-4">
   <form method="get" class="flex gap-2 items-center text-sm">
     <select name="category_id" class="border px-2 py-1 rounded text-sm">
       <option value="">Все категории</option>
@@ -277,8 +292,8 @@
 </div>
 
     <!-- Таблица заявок -->
-    <div class="bg-white p-3 rounded shadow">
-    <table class="w-full text-sm border-collapse">
+    <div class="suf-table-scroll bg-white p-3 rounded shadow">
+    <table class="suf-journal-table w-full text-sm border-collapse">
       <thead>
   <tr class="bg-gray-100">
     <th class="p-2 border">ID</th>
@@ -450,7 +465,7 @@
   </div>
 
   <!-- Модалка перевода -->
-  <div id="transferModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+  <div id="transferModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
     <div class="bg-white p-6 rounded shadow w-96">
       <h2 class="text-lg font-bold mb-3">Перевод между сервисами</h2>
       <form action="{{ url_for('internal_transfer') }}" method="post" class="space-y-3">
@@ -505,7 +520,7 @@
   </div>
 
   <!-- Модалка: Добавить заявку -->
-  <div id="orderModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+  <div id="orderModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
     <div class="bg-white p-6 rounded shadow w-96">
       <h2 class="text-lg font-bold mb-3">Новая заявка</h2>
       <form action="{{ url_for('add_order') }}" method="post" class="space-y-3">
@@ -578,7 +593,7 @@
     </div>
   </div>
 
-  <div id="adminIOModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+  <div id="adminIOModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
     <div class="bg-white p-6 rounded shadow w-96">
       <h2 class="text-lg font-bold mb-3">Админ: Внести / Вывести актив</h2>
       <form action="{{ url_for('admin_io') }}" method="post" class="space-y-3">
@@ -633,7 +648,7 @@
     </div>
   </div>
 
-<div id="shiftConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="shiftConfirmModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-96">
     <h2 class="text-lg font-bold mb-3">Подтверждение смены</h2>
     <p id="shiftModalText" class="mb-4 text-gray-700">Вы уверены?</p>
@@ -646,7 +661,7 @@
   </div>
 </div>
 
-<div id="addAssetModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="addAssetModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-96">
     <h2 class="text-lg font-bold mb-3">Добавить новый актив</h2>
     <form action="{{ url_for('add_asset') }}" method="post" class="space-y-3">
@@ -689,7 +704,7 @@
 </div>
 
 
-<div id="editAssetsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+<div id="editAssetsModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
   <!-- контейнер, который можно скроллить -->
   <div class="max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-lg w-[800px] p-6">
     <h2 class="text-xl font-bold mb-4">Редактирование активов</h2>
@@ -775,7 +790,7 @@
 </div>
 
 
-<div id="categoriesModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="categoriesModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-[500px]">
     <h2 class="text-lg font-bold mb-3">Категории обменов</h2>
 
@@ -818,7 +833,7 @@
   </div>
 </div>
 
-<div id="setBalanceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="setBalanceModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-96">
     <h2 class="text-lg font-bold mb-3">Корректировка баланса</h2>
     <form action="{{ url_for('admin_set_balance') }}" method="post" class="space-y-3">
@@ -850,7 +865,7 @@
 </div>
 
 
-<div id="editOrderModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="editOrderModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-96">
     <h2 class="text-lg font-bold mb-3">Редактировать заявку</h2>
     <form id="editOrderForm" method="post" class="space-y-3">
@@ -919,7 +934,7 @@
 
 
 
-<div id="editIOModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+<div id="editIOModal" class="suf-modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded shadow w-96">
     <h2 class="text-lg font-bold mb-3">Редактировать Внести/Вывести</h2>
     <form id="editIOForm" method="post" class="space-y-3">
@@ -1097,5 +1112,17 @@ function openEditIOmodal(id, comment, amount, assetId, direction) {
 </script>
 
 
+  {% if user.role in ("admin", "operator") %}
+    <dialog id="transfer-history" class="transfer-history-dialog" aria-labelledby="transfer-history-title">
+      <header class="transfer-dialog-header">
+        <h2 id="transfer-history-title">История переводов за смену</h2>
+        <form method="dialog">
+          <button type="submit" class="transfer-dialog-close" aria-label="Закрыть" autofocus>×</button>
+        </form>
+      </header>
+      <div id="transfer-history-content" tabindex="-1"></div>
+      <p id="transfer-history-status" class="transfer-history-status" role="status" hidden></p>
+    </dialog>
+  {% endif %}
   </body>
   </html>

@@ -740,6 +740,85 @@ def logout():
     return redirect(url_for("login"))
 
 
+@app.get("/shift/transfers")
+def shift_transfers():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    with get_db() as db:
+        user = db.get(User, session["user_id"])
+        if not user:
+            return redirect(url_for("login"))
+        if user.role not in ("admin", "operator"):
+            abort(403)
+
+        services = db.query(Service).order_by(Service.name)
+        if user.role == "operator":
+            services = services.filter(Service.id == user.service_id)
+        services = services.all()
+        service_id = request.args.get("service_id", type=int) if user.role == "admin" else user.service_id
+        service = next((item for item in services if item.id == service_id), None)
+        if service_id is not None and service is None:
+            abort(404)
+        if service is None and services:
+            service = services[0]
+
+        shifts = []
+        shift = None
+        transfers = []
+        if service:
+            shifts = (
+                db.query(Shift)
+                .filter(Shift.service_id == service.id, Shift.is_deleted.is_not(True))
+                .order_by(Shift.end_time.is_(None).desc(), Shift.start_time.desc(), Shift.id.desc())
+                .all()
+            )
+            shift_id = request.args.get("shift_id", type=int)
+            if shift_id is None:
+                shift = shifts[0] if shifts else None
+            else:
+                shift = next((item for item in shifts if item.id == shift_id), None)
+                if shift is None:
+                    abort(404)
+
+        if shift:
+            orders = (
+                db.query(Order)
+                .options(joinedload(Order.given_asset), joinedload(Order.received_asset))
+                .filter(
+                    Order.shift_id == shift.id,
+                    Order.service_id == service.id,
+                    Order.type == "internal_transfer",
+                    Order.is_deleted.is_not(True),
+                )
+                .order_by(Order.created_at.desc(), Order.id.desc())
+                .all()
+            )
+            service_names = dict(db.query(Service.id, Service.name).all())
+            for order in orders:
+                details = order.rate_at_creation or {}
+                outgoing = "to_service_id" in details or bool(order.given_amount)
+                if outgoing:
+                    source_id, destination_id = service.id, details.get("to_service_id")
+                    amount, asset = order.given_amount, order.given_asset
+                else:
+                    source_id, destination_id = details.get("from_service_id"), service.id
+                    amount, asset = order.received_amount, order.received_asset
+                transfers.append({
+                    "time": order.created_at,
+                    "source": service_names.get(source_id) or (f"Сервис №{source_id}" if source_id else "—"),
+                    "destination": service_names.get(destination_id) or (f"Сервис №{destination_id}" if destination_id else "—"),
+                    "amount": amount,
+                    "symbol": asset.symbol if asset else "—",
+                })
+
+        return render_template(
+            "shift_transfers.html", user=user, services=services, service=service,
+            embedded=request.args.get("embedded") == "1",
+            shifts=shifts, shift=shift, transfers=transfers,
+        )
+
+
 @app.route("/shift/report_html")
 def shift_report_html():
     if "user_id" not in session:

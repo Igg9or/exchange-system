@@ -1,0 +1,85 @@
+{% if not embedded %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>История переводов за смену</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/shift-transfers.css') }}">
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <main class="max-w-5xl mx-auto p-4">
+    <a href="{{ url_for('index', service_id=service.id if service else none) }}"
+       class="text-blue-700 underline">На главную</a>
+    <h1 class="text-xl font-semibold my-4">История переводов за смену</h1>
+{% endif %}
+
+  <section class="transfer-report" data-transfer-report>
+    <div class="transfer-filters">
+      {% if user.role == "admin" and services %}
+        <form method="get" action="{{ url_for('shift_transfers') }}">
+          {% if embedded %}<input type="hidden" name="embedded" value="1">{% endif %}
+          <label for="transfer-service">Сервис</label>
+          <select id="transfer-service" name="service_id" class="border rounded p-1">
+            {% for item in services %}
+              <option value="{{ item.id }}" {% if service.id == item.id %}selected{% endif %}>{{ item.name }}</option>
+            {% endfor %}
+          </select>
+          <button class="text-blue-700 underline" type="submit">Выбрать сервис</button>
+        </form>
+      {% elif service %}
+        <p>Сервис {{ service.name }}</p>
+      {% endif %}
+
+      {% if shifts %}
+        <form method="get" action="{{ url_for('shift_transfers') }}">
+          {% if embedded %}<input type="hidden" name="embedded" value="1">{% endif %}
+          <input type="hidden" name="service_id" value="{{ service.id }}">
+          <label for="transfer-shift">Смена</label>
+          <select id="transfer-shift" name="shift_id" class="border rounded p-1">
+            {% for item in shifts %}
+              <option value="{{ item.id }}" {% if shift.id == item.id %}selected{% endif %}>
+                №{{ item.number }} · {{ item.start_time|to_moscow }}{% if not item.end_time %} · активная{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+          <button class="text-blue-700 underline" type="submit">Показать</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if transfers %}
+      <div class="transfer-table">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-200">
+            <tr>
+              <th scope="col" class="p-3">Время (МСК)</th>
+              <th scope="col" class="p-3">Откуда</th>
+              <th scope="col" class="p-3">Куда</th>
+              <th scope="col" class="p-3">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for transfer in transfers %}
+              <tr class="border-t">
+                <td class="p-3">{{ transfer.time|to_moscow }}</td>
+                <td class="p-3">{{ transfer.source }}</td>
+                <td class="p-3">{{ transfer.destination }}</td>
+                <td class="p-3 whitespace-nowrap font-semibold">{{ transfer.amount|trim_float }} {{ transfer.symbol }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif shift %}
+      <p class="transfer-empty">За эту смену переводов нет.</p>
+    {% else %}
+      <p class="transfer-empty">Для выбранного сервиса нет смен.</p>
+    {% endif %}
+  </section>
+{% if not embedded %}
+  </main>
+</body>
+</html>
+{% endif %}

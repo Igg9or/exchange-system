@@ -1,0 +1,63 @@
+.shift-summary-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.transfer-history-trigger,
+.design-switch {
+  border: 1px solid #e2e8f0;
+  border-radius: .55rem;
+  padding: .3rem .6rem;
+  background: #f8fafc;
+  color: #475569;
+  font-size: .8rem;
+}
+
+.design-switch { display: block; margin-top: .35rem; }
+.transfer-history-trigger:hover, .design-switch:hover { background: #eaf0f8; color: #1e293b; }
+
+.transfer-history-dialog {
+  box-sizing: border-box;
+  width: min(52rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 24px 70px #0f172a40;
+}
+
+.transfer-history-dialog::backdrop { background: #0f172a66; backdrop-filter: blur(2px); }
+.transfer-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.transfer-dialog-header h2 { font-size: 1.125rem; font-weight: 650; }
+.transfer-dialog-close {
+  width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  background: #f1f5f9;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.transfer-dialog-close:hover { background: #e2e8f0; }
+.transfer-history-dialog .transfer-report, .transfer-history-status { padding: 1rem 1.25rem; }
+.transfer-filters { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1rem; }
+.transfer-filters form { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; max-width: 100%; }
+.transfer-filters select { max-width: 100%; background: #f8fafc; }
+.transfer-filters button { color: #244e87; background: #edf4ff; border-radius: .5rem; padding: .3rem .65rem; }
+.transfer-filters button:hover { background: #dceaff; }
+.transfer-table { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: .75rem; background: #fff; }
+.transfer-table thead { background: #f1f5f9; color: #475569; }
+.transfer-table th, .transfer-table td:first-child { white-space: nowrap; }
+.transfer-empty { padding: 1rem; border-radius: .75rem; background: #f8fafc; color: #475569; }
